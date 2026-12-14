@@ -21,6 +21,7 @@ From your first line to a web server. Free, with no account. Become a Rustacean 
 - **Quizzes** drawn from a bank of about 550 questions, so they cannot be memorised.
 - **Modes:** **Easy** (search and hints), **Medium** (docs only) and **Hard** (no help, leaving the tab fails the attempt).
 - **Glossaries** that explains technical terms beside the lesson, plus the Rust Book side by side.
+- **Cross-Platform**.
 - **Side quests, 20 project ideas** and a **playground**.
 
 ## Credits
