@@ -71,7 +71,7 @@ jobs:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/rustquest.jks"
+          echo "$KS_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/rustquest.jks"
           APK_IN=$(find src-tauri/gen/android -name "*-unsigned.apk" | head -1)
           echo "Signing $APK_IN"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign \
