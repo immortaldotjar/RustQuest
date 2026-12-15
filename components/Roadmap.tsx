@@ -5,11 +5,11 @@ import { chapterById, chapters } from "@/data/chapters";
 import { stages } from "@/data/stages";
 import { projects } from "@/data/projects";
 import { quests } from "@/data/quests";
-import { isComplete, isUnlocked } from "@/lib/progress";
+import { isComplete, isUnlocked, isWaiting } from "@/lib/progress";
 import { useGame } from "./Game";
 import Icon from "./Icon";
 
-type State = "done" | "open" | "locked";
+type State = "done" | "waiting" | "open" | "locked";
 
 function Row({ side, node, children, rail = true }: { side: "left" | "right"; node: React.ReactNode; children: React.ReactNode; rail?: boolean }) {
   return (
@@ -24,7 +24,7 @@ function Row({ side, node, children, rail = true }: { side: "left" | "right"; no
 
 export default function Roadmap() {
   const { ready, save } = useGame();
-  const stateOf = (id: string): State => (isComplete(save, id) ? "done" : isUnlocked(save, id) ? "open" : "locked");
+  const stateOf = (id: string): State => (isComplete(save, id) ? "done" : isWaiting(save, id) ? "waiting" : isUnlocked(save, id) ? "open" : "locked");
   const next = chapters.find((c) => stateOf(c.id) === "open");
 
   // on a return visit, bring the learner to the chapter they are on
@@ -36,7 +36,7 @@ export default function Roadmap() {
   }, [ready, next]);
 
   let index = 0;
-  const colour = (s: State) => (s === "done" ? "bg-good text-ink" : s === "open" ? "bg-sun text-ink" : "bg-locked text-lockedtext");
+  const colour = (s: State) => (s === "done" ? "bg-good text-ink" : s === "waiting" ? "bg-warn text-ink" : s === "open" ? "bg-sun text-ink" : "bg-locked text-lockedtext");
 
   return (
     <ol aria-label="Rust roadmap, from the first chapter at the top" className="list-none">
@@ -51,9 +51,9 @@ export default function Roadmap() {
               const parent = c.parent ? chapterById.get(c.parent) : null;
               const body = (
                 <>
-                  <Icon name={state === "done" ? "check-circle" : state === "locked" ? "lock-keyhole-minimalistic" : c.icon} size={22} />
+                  <Icon name={state === "done" ? "check-circle" : state === "waiting" ? "clock-circle" : state === "locked" ? "lock-keyhole-minimalistic" : c.icon} size={22} />
                   <span>
-                    <small>Chapter {c.num}{state === "locked" && parent ? ` · after ${parent.title}` : ""}</small>
+                    <small>Chapter {c.num}{state === "locked" && parent ? ` · after ${parent.title}` : state === "waiting" ? " · waiting for check" : ""}</small>
                     {c.title}
                   </span>
                 </>

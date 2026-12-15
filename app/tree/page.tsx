@@ -36,6 +36,7 @@ export default function TreePage() {
       <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-label="Legend">
         <li><span className="mr-1 inline-block h-3 w-3 border-2 border-ink bg-good align-middle" /> Complete</li>
         <li><span className="mr-1 inline-block h-3 w-3 border-2 border-ink bg-sun align-middle" /> Open</li>
+        <li><span className="mr-1 inline-block h-3 w-3 border-2 border-ink bg-warn align-middle" /> Waiting for an offline code check</li>
         <li><span className="mr-1 inline-block h-3 w-3 border-2 border-line bg-locked align-middle" /> Locked: finish the chapter it follows</li>
       </ul>
       <Roadmap />
