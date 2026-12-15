@@ -3,9 +3,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chapterById, chapters } from "@/data/chapters";
 import type { Chapter } from "@/data/types";
-import { checkTask } from "@/lib/run";
+import { checkTask, useLocalCompiler } from "@/lib/run";
 import { draw, quizSize } from "@/lib/quiz";
-import { isComplete, isUnlocked, MODES, XP, type Mode, type Part } from "@/lib/progress";
+import { isComplete, isUnlocked, isWaiting, MODES, XP, type Mode, type Part } from "@/lib/progress";
+import { useOnline } from "./Offline";
 import Editor from "./Editor";
 import { useGame } from "./Game";
 import Icon from "./Icon";
@@ -30,7 +31,7 @@ export default function ChapterView({ id }: { id: string }) {
         <Icon name="lock-keyhole-minimalistic" size={48} className="text-muted" />
         <h1 className="my-3 text-xl">{chapter.title} is locked</h1>
         <p className="mb-4">Finish “{parent.title}” to unlock it.</p>
-        <Link className="btn" href="/tree/">Back to the tree</Link>
+        <Link className="btn" href="/tree/">Back to the roadmap</Link>
       </div>
     );
   }
@@ -120,6 +121,13 @@ function Open({ chapter }: { chapter: Chapter }) {
         </div>
       )}
 
+      {isWaiting(save, chapter.id) && !trial && (
+        <div className="card mb-4 !bg-warn text-ink">
+          <Icon name="clock-circle" className="mr-2" /><b>Waiting for your code to be checked.</b> It runs on its own when you are online, and XP is added if it passes.{" "}
+          {next.length ? <>Open now: {next.map((n) => <Link key={n.id} className="btn m-1" href={`/chapter/${n.id}/`}><Icon name={n.icon} /> {n.title}</Link>)}</> : null}
+        </div>
+      )}
+
       <div className="mb-4 flex flex-wrap gap-2">
         {showTabs.map((t) => (
           <button key={t} className={`btn ${tab === t ? "btn-on" : "btn-alt"}`} onClick={() => setTab(t)}>{label[t]}</button>
@@ -183,13 +191,20 @@ function Quiz({ chapter, mode, onPass }: { chapter: Chapter; mode: Mode; onPass:
   );
 }
 
+const isCompleteQuiz = (d?: Partial<Record<Part, Mode>>) => Boolean(d?.quiz);
+
 function Challenge({ chapter, mode, onPass }: { chapter: Chapter; mode: Mode; onPass: () => void }) {
   const { save, update } = useGame();
+  const local = useLocalCompiler();
+  const online = useOnline() || local; // a compiler on this computer works with no internet
   const { task, id } = chapter;
   const hard = mode === "hard";
+  const job = save.pending[id];
+  const alreadyDone = Boolean(save.done[id]?.code);
   const [code, setCode] = useState(() => (hard ? task.starter : save.drafts[id] ?? task.starter));
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ passed: boolean; output: string } | null>(null);
+  const [result, setResult] = useState<{ passed: boolean; output: string; offline?: boolean } | null>(null);
+  const [offlineRun, setOfflineRun] = useState(false);
   const [hints, setHints] = useState(0);
   const [fails, setFails] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -210,9 +225,19 @@ function Challenge({ chapter, mode, onPass }: { chapter: Chapter; mode: Mode; on
     if (!alive.current) return; // the trial was voided while compiling
     setBusy(false);
     setResult(r);
-    if (r.passed) onPass();
-    else setFails((n) => n + 1);
+    setOfflineRun(Boolean(r.offline));
+    if (r.passed) {
+      update((s) => { const { [id]: _gone, ...rest } = s.pending; return { ...s, pending: rest }; });
+      onPass();
+    } else if (!r.offline) setFails((n) => n + 1);
   }
+
+  // Offline: keep the code to be checked later. The next chapter opens once the quiz is passed.
+  function saveForLater() {
+    update((s) => ({ ...s, pending: { ...s.pending, [id]: { code, mode } } }));
+    setResult(null);
+  }
+  const canSaveForLater = !alreadyDone && (!online || offlineRun) && !(job && job.code === code && job.failed === undefined);
 
   return (
     <div className="card">
@@ -222,12 +247,20 @@ function Challenge({ chapter, mode, onPass }: { chapter: Chapter; mode: Mode; on
       <Editor value={code} onChange={edit} locked={hard} />
       <div className="mt-3 flex flex-wrap gap-2">
         <button className="btn btn-primary" onClick={run} disabled={busy}><Icon name="play" /> {busy ? "Compiling…" : "Run tests"}</button>
+        {canSaveForLater && <button className="btn" onClick={saveForLater}><Icon name="clock-circle" /> Save and check later</button>}
         <button className="btn btn-alt" onClick={() => { edit(task.starter); setResult(null); }}><Icon name="restart" /> Reset code</button>
         {mode === "easy" && <button className="btn" disabled={hints >= task.hints.length} onClick={() => setHints(hints + 1)}><Icon name="lightbulb" /> Hint ({hints}/{task.hints.length})</button>}
       </div>
       {mode === "easy" && task.hints.slice(0, hints).map((h) => <p key={h} className="mt-2 border-3 border-ink bg-warn px-3 py-1 text-ink">{h}</p>)}
       {mode === "easy" && fails >= 2 && (
         <details className="mt-3"><summary className="cursor-pointer font-bold">Show a solution</summary><pre className="code mt-2">{task.solution}</pre></details>
+      )}
+      {job && !alreadyDone && (
+        <p role="status" className={`mt-3 border-3 border-ink px-3 py-2 text-ink ${job.failed === undefined ? "bg-warn" : "bg-bad"}`}>
+          {job.failed === undefined
+            ? <><Icon name="clock-circle" className="mr-2" />Saved. This code will be checked automatically when you are online. {isCompleteQuiz(save.done[id]) ? "The next chapter is open." : "Pass the quiz to open the next chapter."}</>
+            : <><Icon name="danger-triangle" className="mr-2" />The last check did not pass. Fix the code and press Run tests.<pre className="code mt-2 max-h-48 overflow-y-auto">{job.failed}</pre></>}
+        </p>
       )}
       {result && (
         <div role="status" className="mt-3">

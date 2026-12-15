@@ -8,7 +8,8 @@
     "build": "next build && node scripts/build-sw.mjs",
     "check:content": "node scripts/check-content.ts",
     "icons": "node scripts/build-icons.ts",
-    "book": "node scripts/build-book.ts"
+    "book": "node scripts/build-book.ts",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@iconify-json/solar": "^1.2.18",
     "@tailwindcss/postcss": "^4.3.5",
+    "@tauri-apps/cli": "^2",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -10,7 +10,7 @@ const names = [
   "play", "restart", "lightbulb", "danger-triangle", "fire", "map-arrow-up", "compass", "case-round",
   "arrow-left", "arrow-right", "arrow-down", "square-top-down", "document-text", "cup-star", "crown", "medal-ribbon",
   "leaf", "diamond", "sun", "moon",
-  "layers-minimalistic", "pen-new-square", "bug", "global", "database", "monitor-smartphone", "cpu",
+  "clock-circle", "download-minimalistic", "layers-minimalistic", "pen-new-square", "bug", "global", "database", "monitor-smartphone", "cpu",
 ];
 const out: Record<string, string> = {};
 for (const name of names) {

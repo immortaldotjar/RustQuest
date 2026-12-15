@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import { GameProvider } from "@/components/Game";
+import { PendingChecker } from "@/components/Checker";
+import { OfflineBadge, OfflineSupport } from "@/components/Offline";
 import Header from "@/components/Header";
 
 export const metadata: Metadata = {
@@ -36,7 +38,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               By Immortaldotjar
             </a>
             <Link href="/credits/" className="text-muted underline">Credits</Link>
+            <OfflineBadge />
           </footer>
+          <OfflineSupport />
+          <PendingChecker />
         </GameProvider>
       </body>
     </html>
