@@ -10,4 +10,4 @@ export const WINDOWS_URL = `${BASE}/Rust.Quest_${VERSION}_x64-setup.exe`;
 export const MAC_URL = `${BASE}/Rust.Quest_${VERSION}_universal.dmg`;
 export const LINUX_URL = `${BASE}/Rust.Quest_${VERSION}_amd64.AppImage`;
 
-export const ANDROID_URL = `${BASE}/app-universal-debug.apk`;
+export const ANDROID_URL = `${BASE}/Rust.Quest.apk.apk`;
