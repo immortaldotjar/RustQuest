@@ -64,7 +64,8 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf
       - run: npm ci
       - run: npx tauri icon public/logo.png
-            - run: npx tauri android build --apk --target aarch64
+      - run: npx tauri android init
+      - run: npx tauri android build --apk --target aarch64
       - name: Sign the APK
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
